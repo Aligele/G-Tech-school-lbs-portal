@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { qrMatrix, qrSvgPath } from "./qr.js";
+import Landing from "./Landing.jsx";
 import {
   loadRoster, saveRoster as persistRoster, isShared, isOffline, hasPendingChanges,
   staffLogin, staffLogout, restoreSession, getWho, changeMyPassword,
@@ -585,6 +586,18 @@ const FONT = {
 };
 
 export default function SchoolRegister() {
+  // First-time visitors see the public landing page. Anyone with a school link,
+  // a remembered school, the installed app, or who has chosen to sign in before
+  // goes straight to the sign-in screen.
+  const [showLanding, setShowLanding] = useState(() => {
+    try {
+      if (schoolFromUrl() || lastSchool()) return false;
+      if (new URLSearchParams(window.location.search).has("signin")) return false;
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) return false;
+      if (localStorage.getItem("shb_signin")) return false;
+      return true;
+    } catch (e) { return false; }
+  });
   const [loading, setLoading] = useState(true);
   const [roster, setRoster] = useState(EMPTY_ROSTER);
   const [role, setRole] = useState(null);          // "admin" | "teacher" | "family"
@@ -719,6 +732,14 @@ export default function SchoolRegister() {
 
   if (loading) {
     return <Shell><div style={{ padding: 40, color: "#0A2E1A", fontFamily: FONT.body }}>Opening the register…</div></Shell>;
+  }
+
+  if (!role && showLanding) {
+    return <Landing onSignIn={() => {
+      try { localStorage.setItem("shb_signin", "1"); } catch (e) {}
+      setShowLanding(false);
+      window.scrollTo(0, 0);
+    }} />;
   }
 
   return (
