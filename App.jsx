@@ -1745,12 +1745,6 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
     { key: "approvals",  n: pendingCount,            tone: "#C0261B",
       one: "set of results waiting to be published", many: "sets of results waiting to be published",
       why: "A teacher has sent marks and cannot publish them" },
-    { key: "leave",      n: pendingLeave.length,     tone: "#8A6A00",
-      one: "leave application to decide", many: "leave applications to decide",
-      why: "Staff cannot plan until you answer" },
-    { key: "discipline", n: pendingDiscipline.length, tone: "#0B5C2D",
-      one: "discipline case to review", many: "discipline cases to review",
-      why: "A teacher has reported an incident" },
     { key: "signins",    n: pendingArrivals.length,  tone: "#0A2E1A",
       one: "arrival or departure to approve", many: "arrivals or departures to approve",
       why: "Late arrivals and early departures need your decision" },
@@ -1762,8 +1756,6 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
     { title: "DASHBOARD", items: [
       { key: "overview", label: "Overview", icon: "overview" },
       { key: "approvals", label: "Approvals", icon: "approvals", badge: pendingCount },
-      { key: "memos", label: "Memos to staff", icon: "subjects" },
-      { key: "leave", label: "Leave applications", icon: "duty", badge: pendingLeave.length },
     ]},
     (who?.institutionType === "college"
       ? { title: "ACADEMICS", items: [
@@ -1773,8 +1765,6 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
         ]}
       : { title: "ACADEMICS", items: [
           { key: "marks", label: "Exam results", icon: "marks" },
-          { key: "timetable", label: "Class timetable", icon: "timetable" },
-          { key: "examtt", label: "Exam timetable", icon: "marks" },
           { key: "subjects", label: "Subjects", icon: "subjects" },
           { key: "classes", label: "Classes", icon: "classes" },
         ]}
@@ -1786,12 +1776,8 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
         ]}
       : { title: "PEOPLE", items: [
           { key: "students", label: "Students", icon: "students" },
-          { key: "discipline", label: "Discipline cases", icon: "approvals", badge: pendingDiscipline.length },
-          { key: "photos", label: "Pupil photos", icon: "students" },
           { key: "idcards", label: "Student ID cards", icon: "logins" },
-          { key: "scan", label: "Scan a card", icon: "logins" },
           { key: "signins", label: "Arrival sign-ins", icon: "duty", badge: pendingArrivals.length },
-          { key: "printreg", label: "Print the register", icon: "reports" },
           { key: "teachers", label: "Teachers", icon: "teachers" },
           { key: "logins", label: "Staff logins", icon: "logins" },
           { key: "staff", label: "Staff attendance", icon: "staff" },
@@ -1805,12 +1791,10 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
       : { title: "FINANCIALS", items: [
           { key: "fees", label: "Fees & receipts", icon: "fees" },
           { key: "feeroll", label: "Printable fee list", icon: "reports" },
-          { key: "spending", label: "Where money went", icon: "reports" },
         ]}
     ),
     { title: "REPORTS", items: [
       { key: "reports", label: "Reports", icon: "reports" },
-      { key: "import", label: "Bring in records", icon: "backup" },
       { key: "year end", label: "End of year", icon: "yearend" },
       { key: "history", label: "History", icon: "reports" },
       { key: "holidaywork", label: "Holiday work", icon: "subjects" },
@@ -1997,23 +1981,17 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
 
           {tab === "approvals" && <Approvals roster={roster} saveRoster={saveRoster} />}
 
-          {tab === "memos" && <MemoBoard roster={roster} saveRoster={saveRoster} who={who} />}
 
-          {tab === "leave" && <LeaveApprovals roster={roster} />}
 
           {tab === "logins" && <StaffAccounts roster={roster} who={who} />}
 
-          {tab === "discipline" && <DisciplineReport roster={roster} saveRoster={saveRoster} classId={null} actorName="Admin" role="admin" />}
 
           {tab === "signins" && <CheckInApprovals roster={roster} saveRoster={saveRoster} />}
 
-          {tab === "printreg" && <AdminRegister roster={roster} />}
 
-          {tab === "photos" && <PhotoManager roster={roster} classId={null} />}
 
           {tab === "idcards" && <IdCardDashboard roster={roster} />}
 
-          {tab === "scan" && <ScanCard roster={roster} onBack={() => setTab("idcards")} />}
 
           {tab === "classes" && (
             <div>
@@ -2405,7 +2383,6 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
 
           {tab === "feeroll" && <AdminFeeRoll roster={roster} />}
 
-          {tab === "spending" && <SpendReport roster={roster} refreshKey={0} />}
 
           {tab === "fees" && (
             <div>
@@ -2506,15 +2483,12 @@ function AdminView({ roster, saveRoster, onExit, syncState, onForceSave, who }) 
 
           {tab === "staff" && <StaffAttendance roster={roster} saveRoster={saveRoster} />}
 
-          {tab === "timetable" && <TimetableAdmin roster={roster} saveRoster={saveRoster} />}
 
-          {tab === "examtt" && <ExamTimetable roster={roster} saveRoster={saveRoster} />}
 
           {tab === "duty" && <DutyRoster roster={roster} saveRoster={saveRoster} />}
 
           {tab === "reports" && <AdminReports roster={roster} />}
 
-          {tab === "import" && <ImportRecords roster={roster} saveRoster={saveRoster} who={who} />}
 
           {tab === "year end" && <YearEnd roster={roster} saveRoster={saveRoster} />}
 
@@ -3384,17 +3358,6 @@ function TeacherView({ roster, saveRoster, teacherId, onExit, who }) {
   const [tab, setTab] = useState("attendance");
   const [regFor, setRegFor] = useState(null);   // which register is being printed
 
-  // The school's data arrives after this screen mounts, so the check for
-  // unread memos has to wait for it. Done once, so a teacher who deliberately
-  // navigates away is not dragged back.
-  const memoJumpDone = useRef(false);
-  useEffect(() => {
-    if (memoJumpDone.current || !teacherId || !roster.teachers.length) return;
-    if (unreadMemos(roster, teacherId).length > 0) {
-      memoJumpDone.current = true;
-      setTab("memos");
-    }
-  }, [roster, teacherId]);
   const [menuOpen, setMenuOpen] = useState(false);
   // A staff login can exist without being linked to a teacher record — for
   // example if the record was deleted, or the account was created before the
@@ -3447,53 +3410,27 @@ function TeacherView({ roster, saveRoster, teacherId, onExit, who }) {
         heading={teacher.name} subheading={classNameOf(roster, classId)}
         groups={[
           { title: "DAILY", items: [
-            { key: "memos", label: "Memos", icon: "subjects", badge: unreadMemos(roster, teacher.id).length },
-            { key: "leave", label: "Apply for leave", icon: "duty" },
             { key: "mypassword", label: "My password", icon: "logins" },
             { key: "signin", label: "Sign in (arrival)", icon: "duty" },
             { key: "attendance", label: "Pupil attendance", icon: "attendance" },
-            { key: "printreg", label: "Print the register", icon: "reports" },
           ]},
           { title: "ACADEMICS", items: [
             { key: "results", label: "Exam results", icon: "marks" },
             { key: "reportcards", label: "Print report cards", icon: "reports" },
             { key: "holiday", label: "Holiday work", icon: "subjects" },
-            { key: "timetable", label: "My timetable", icon: "timetable" },
-            { key: "examtt", label: "Exam timetable", icon: "marks" },
           ]},
           { title: "MY CLASS", items: [
-            { key: "photos", label: "Pupil photos", icon: "logins" },
-            { key: "scan", label: "Scan a card", icon: "logins" },
-            { key: "discipline", label: "Discipline report", icon: "approvals" },
           ]},
         ]} />
       <div style={{ maxWidth: "min(1240px, 100%)", margin: "0 auto", padding: "18px 14px 70px" }}>
-        {tab !== "memos" && unreadMemos(roster, teacher.id).length > 0 && (
-          <button onClick={() => setTab("memos")} style={{
-            width: "100%", textAlign: "left", padding: "11px 13px", marginBottom: 12,
-            background: "#FFF6D6", border: "1px solid #F0D98A", borderLeft: "4px solid #8A6A00",
-            borderRadius: 5, fontFamily: FONT.body, fontSize: 13, color: "#0A2E1A",
-          }}>
-            <strong>{unreadMemos(roster, teacher.id).length} unread memo{unreadMemos(roster, teacher.id).length === 1 ? "" : "s"}</strong> from the office — tap to read
-          </button>
-        )}
         <div style={{ ...paperPanel(), padding: 22 }} className="chalk-fade paper-panel">
-          {tab === "printreg" && (
-            regFor
-              ? <AttendanceRegisterDoc roster={roster} classId={classId}
-                  mode={regFor.mode} from={regFor.from} to={regFor.to}
-                  onBack={() => setRegFor(null)} />
-              : <RegisterPicker roster={roster} classId={classId} onPrint={setRegFor} />
-          )}
 
           {tab === "attendance" && (
             <GeoGate action="attendance" label="Marking the register">
               <TeacherAttendance roster={roster} saveRoster={saveRoster} classId={classId} students={students} />
             </GeoGate>
           )}
-          {tab === "memos" && <MemoBoard roster={roster} saveRoster={saveRoster} who={who} teacherId={teacher.id} />}
 
-          {tab === "leave" && <MyLeave who={who} roster={roster} />}
 
           {tab === "mypassword" && <ChangeMyPassword who={who} />}
 
@@ -3503,19 +3440,14 @@ function TeacherView({ roster, saveRoster, teacherId, onExit, who }) {
             </GeoGate>
           )}
 
-          {tab === "photos" && <PhotoManager roster={roster} classId={classId} />}
 
-          {tab === "scan" && <ScanCard roster={roster} onBack={() => setTab("memos")} />}
 
-          {tab === "discipline" && <DisciplineReport roster={roster} saveRoster={saveRoster} classId={classId} actorName={teacher.name} role="teacher" />}
 
           {tab === "reportcards" && <TeacherReportCards roster={roster} classId={classId} teacher={teacher} />}
 
           {tab === "holiday" && <HolidayWork roster={roster} teacher={teacher} classId={classId} />}
 
-          {tab === "timetable" && <MyTimetable roster={roster} teacher={teacher} />}
 
-          {tab === "examtt" && <ExamTimetable roster={roster} saveRoster={saveRoster} readOnly />}
 
           {tab === "results" && (
             <TeacherResults roster={roster} saveRoster={saveRoster} teacher={teacher} />
@@ -10419,7 +10351,6 @@ function FinanceView({ roster, saveRoster, who, onExit, syncState, onForceSave }
   const NAV = [
     { title: "DAILY", items: [
       { key: "collect", label: "Record a payment", icon: "fees" },
-      { key: "statements", label: "Fee statements", icon: "reports" },
     ]},
     { title: "MONEY IN", items: [
       { key: "arrears", label: "Who owes what", icon: "approvals" },
@@ -10427,8 +10358,6 @@ function FinanceView({ roster, saveRoster, who, onExit, syncState, onForceSave }
       { key: "daybook", label: "Day book", icon: "backup" },
     ]},
     { title: "MONEY OUT", items: [
-      { key: "spend", label: "Record spending", icon: "fees" },
-      { key: "spendreport", label: "Where money went", icon: "reports" },
     ]},
     { title: "MY ACCOUNT", items: [
       { key: "mypassword", label: "My password", icon: "logins" },
@@ -10467,24 +10396,12 @@ function FinanceView({ roster, saveRoster, who, onExit, syncState, onForceSave }
             </GeoGate>
           )}
 
-          {tab === "statements" && (
-            <div>
-              <SectionTitle>Fee statements</SectionTitle>
-              <div style={{ fontFamily: FONT.body, fontSize: 12.5, color: "#4A5A50", marginBottom: 14 }}>
-                Every pupil has a statement, whether they have paid or not — it is how a family
-                learns what is owed.
-              </div>
-              <StudentPicker roster={roster} onPick={setStatementFor} label="statement" />
-            </div>
-          )}
 
           {tab === "arrears" && <Arrears roster={roster} onStatement={setStatementFor} />}
 
           {tab === "roll" && <FeeRollPicker roster={roster} onPrint={setRoll} />}
 
-          {tab === "spend" && <SpendRecord roster={roster} who={who} onVoucher={() => setSpendKey((k) => k + 1)} />}
 
-          {tab === "spendreport" && <SpendReport roster={roster} refreshKey={spendKey} />}
 
           {tab === "mypassword" && <ChangeMyPassword who={who} />}
           {tab === "daybook" && <DayBook roster={roster} onReceipt={setReceipt} />}
